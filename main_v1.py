@@ -67,3 +67,32 @@ def load_img(path):
 
 cover = load_img(COVER_PATH)
 secret = load_img(SECRET_PATH)
+
+
+with torch.no_grad():
+    stego = hide(cover, secret)
+    stego_path = RESULTS_DIR / "stego.png"
+    save_image(stego, stego_path)
+
+    stego_png = load_img(stego_path)
+    revealed = reveal(stego_png)
+    revealed_path = RESULTS_DIR / "revealed.png"
+    save_image(revealed, revealed_path)
+
+    actual_diff = stego_png - cover
+    residual_vis = (0.5 + actual_diff * GAIN).clamp(0, 1)
+    residual_path = RESULTS_DIR / "residual_amplified.png"
+    save_image(residual_vis, residual_path)
+
+    strip = torch.cat([cover, secret, stego_png, residual_vis, revealed], dim=0)
+    strip_path = RESULTS_DIR / "presentation_strip.png"
+    save_image(strip, strip_path, nrow=5)
+
+print(f"Running on: {device.upper()} | Resolution: {IMG_SIZE}x{IMG_SIZE}")
+print("-" * 45)
+print(f"Stego vs Cover (Stealth):       {psnr(stego_png, cover):.2f} dB")
+print(f"Revealed vs Secret (Recovery):  {psnr(revealed, secret):.2f} dB")
+print("-" * 45)
+print("Saved under results_v1/:")
+for path in (stego_path, revealed_path, residual_path, strip_path):
+    print(f"  {path.name}")
