@@ -58,3 +58,29 @@ def psnr(a, b):
     if mse == 0:
         return float("inf")
     return (-10 * torch.log10(mse)).item()
+
+
+if not os.path.exists(WEIGHTS_PATH):
+    raise FileNotFoundError(f"Missing weights file: '{WEIGHTS_PATH}'")
+
+w = torch.load(WEIGHTS_PATH, map_location=device, weights_only=True)
+prep.load_state_dict(w["prep"])
+enc.load_state_dict(w["enc"])
+dec.load_state_dict(w["dec"])
+prep.eval()
+enc.eval()
+dec.eval()
+
+tf = transforms.Compose([
+    transforms.Resize(IMG_SIZE),
+    transforms.CenterCrop(IMG_SIZE),
+    transforms.ToTensor(),
+])
+
+def load_img(path):
+    if not os.path.exists(path):
+        raise FileNotFoundError(f"Missing image: '{path}'")
+    return tf(Image.open(path).convert("RGB")).unsqueeze(0).to(device)
+
+cover = load_img(COVER_PATH)
+secret = load_img(SECRET_PATH)
