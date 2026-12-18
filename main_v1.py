@@ -20,3 +20,25 @@ GAIN         = 20.0
 device = "cuda" if torch.cuda.is_available() else "cpu"
 
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def net(channels_in):
+    return nn.Sequential(
+        nn.Conv2d(channels_in, 32, 3, padding=1), nn.ReLU(),
+        nn.Conv2d(32, 32, 3, padding=1), nn.ReLU(),
+        nn.Conv2d(32, 3, 3, padding=1)
+    ).to(device)
+
+enc, dec = net(6), net(3)
+
+def hide(cover, secret):
+    return (cover + enc(torch.cat([cover, secret], 1))).clamp(0, 1)
+
+def reveal(stego):
+    return torch.sigmoid(dec(stego))
+
+def psnr(a, b):
+    mse = F.mse_loss(a, b)
+    if mse == 0:
+        return float("inf")
+    return (-10 * torch.log10(mse)).item()
