@@ -1,0 +1,22 @@
+import os
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from torchvision import transforms
+from torchvision.utils import save_image
+from PIL import Image
+from pathlib import Path
+
+# --- PRESENTATION SETTINGS ---
+BASE_DIR     = Path(__file__).resolve().parent
+INPUT_DIR    = BASE_DIR / "input_v1"
+RESULTS_DIR  = BASE_DIR / "results_v1"
+WEIGHTS_PATH = INPUT_DIR / "stego_v2.pth"
+COVER_PATH   = INPUT_DIR / "cover.jpg"
+SECRET_PATH  = INPUT_DIR / "secret.jpg"
+IMG_SIZE     = 256
+GAIN         = 20.0
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+
+RESULTS_DIR.mkdir(parents=True, exist_ok=True)
