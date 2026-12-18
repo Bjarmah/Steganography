@@ -25,3 +25,36 @@ IMG_SIZE = 256
 GAIN = 15.0
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
+
+
+def make_prep():
+    return nn.Sequential(
+        nn.Conv2d(3, 64, 3, padding=1), nn.ReLU(inplace=True),
+        nn.Conv2d(64, 64, 3, padding=1), nn.ReLU(inplace=True),
+        nn.Conv2d(64, 64, 3, padding=1), nn.ReLU(inplace=True),
+    ).to(device)
+
+def make_net(channels_in):
+    return nn.Sequential(
+        nn.Conv2d(channels_in, 64, 3, padding=1), nn.ReLU(inplace=True),
+        nn.Conv2d(64, 64, 3, padding=1), nn.ReLU(inplace=True),
+        nn.Conv2d(64, 64, 3, padding=1), nn.ReLU(inplace=True),
+        nn.Conv2d(64, 64, 3, padding=1), nn.ReLU(inplace=True),
+        nn.Conv2d(64, 3, 3, padding=1),
+    ).to(device)
+
+prep = make_prep()
+enc = make_net(3 + 64)
+dec = make_net(3)
+
+def hide(cover, secret):
+    return (cover + enc(torch.cat([cover, prep(secret)], dim=1))).clamp(0, 1)
+
+def reveal(stego):
+    return dec(stego).clamp(0, 1)
+
+def psnr(a, b):
+    mse = F.mse_loss(a, b)
+    if mse == 0:
+        return float("inf")
+    return (-10 * torch.log10(mse)).item()
