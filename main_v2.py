@@ -6,7 +6,6 @@ from torchvision import transforms
 from torchvision.utils import save_image
 from PIL import Image
 
-# --- FOLDER PATHS ---
 BASE_DIR    = os.path.dirname(os.path.abspath(__file__))
 INPUT_DIR   = os.path.join(BASE_DIR, "input_v2")
 RESULTS_DIR = os.path.join(BASE_DIR, "results_v2")
@@ -111,3 +110,20 @@ print(f"Revealed vs Secret (Recovery):  {psnr(revealed, secret):.2f} dB")
 print("-" * 55)
 print("Strip order: [ Cover | Secret | Stego | Residual | Revealed ]")
 print(f"Saved outputs to: {RESULTS_DIR}")
+
+
+def show_architecture(name, model):
+    print(f"\n{name}")
+
+    for layer in model:
+        if isinstance(layer, nn.Conv2d):
+            print(
+                f"Conv2D: {layer.in_channels} -> "
+                f"{layer.out_channels}, "
+                f"Kernel: {layer.kernel_size}, "
+                f"Padding: {layer.padding}"
+            )
+
+show_architecture("PREPROCESSOR", prep)
+show_architecture("ENCODER", enc)
+show_architecture("DECODER", dec)
